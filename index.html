@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Academia Pro IA | Elite System</title>
+    <style>
+        :root { --ouro: #D4AF37; --preto-vanta: #050505; --card-bg: rgba(25, 25, 25, 0.95); --texto: #f0f0f0; }
+        body { background-color: var(--preto-vanta); color: var(--texto); font-family: 'Inter', sans-serif; margin: 0; padding-bottom: 100px; }
+        header { padding: 30px 20px; text-align: center; border-bottom: 1px solid var(--ouro); background: #000; }
+        .gold-text { color: var(--ouro); text-transform: uppercase; letter-spacing: 3px; font-weight: 900; cursor: pointer; }
+        .container { padding: 20px; max-width: 600px; margin: auto; }
+        .card { background: var(--card-bg); border: 1px solid #333; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { font-size: 1.1rem; border-left: 4px solid var(--ouro); padding-left: 15px; margin-bottom: 15px; color: var(--ouro); text-transform: uppercase; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        label { display: block; font-size: 0.7rem; color: #888; margin-bottom: 5px; text-transform: uppercase; }
+        input, select, textarea { width: 100%; background: #111; border: 1px solid #444; padding: 12px; border-radius: 10px; color: white; font-size: 1rem; box-sizing: border-box; }
+        .btn-gold { background: var(--ouro); color: black; border: none; width: 100%; padding: 18px; border-radius: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 10px; }
+        
+        /* Seletor de Objetivos (da primeira parte) */
+        .workout-type { display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; padding-bottom: 10px; }
+        .type-chip { padding: 10px 15px; border: 1px solid var(--ouro); border-radius: 50px; white-space: nowrap; cursor: pointer; font-size: 0.7rem; color: var(--ouro); }
+        .type-chip.active { background: var(--ouro); color: black; }
+
+        /* Admin Panel */
+        #admin-panel { position: fixed; top: 0; right: -100%; width: 100%; max-width: 450px; height: 100%; background: #000; z-index: 2000; transition: 0.4s; padding: 20px; overflow-y: auto; box-sizing: border-box; border-left: 2px solid var(--ouro); }
+        #admin-panel.active { right: 0; }
+        .close-admin { color: var(--ouro); float: right; font-size: 30px; cursor: pointer; }
+        .item-aluno { background: #111; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #222; font-size: 0.8rem; }
+        
+        #timer-box { position: fixed; bottom: 85px; right: 20px; background: var(--ouro); color: black; padding: 15px; border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-weight: bold; z-index: 1500; cursor: pointer; border: 3px solid black; }
+        .nav-inferior { position: fixed; bottom: 0; width: 100%; background: #000; border-top: 1px solid var(--ouro); display: flex; justify-content: space-around; padding: 15px 0; z-index: 1000; }
+        .nav-item { color: #555; font-size: 10px; text-align: center; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="gold-text" onclick="abrirAdmin()">Academia Pro IA</div>
+</header>
+
+<div id="timer-box" onclick="startTimer()">GO</div>
+
+<div class="container">
+    <div class="card">
+        <h2>🎯 Foco da Missão</h2>
+        <div class="workout-type">
+            <div class="type-chip active" onclick="setGoal(this)">Massa (Hipertrofia)</div>
+            <div class="type-chip" onclick="setGoal(this)">Queima (Definição)</div>
+            <div class="type-chip" onclick="setGoal(this)">Força Bruta</div>
+        </div>
+        <div class="grid" style="margin-top:15px;">
+            <div><label>Biotipo</label>
+                <select id="biotipo">
+                    <option>Mesomorfo</option>
+                    <option>Ectomorfo</option>
+                    <option>Endomorfo</option>
+                </select>
+            </div>
+            <div><label>Nível</label>
+                <select id="nivel">
+                    <option>Iniciante</option>
+                    <option>Avançado</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🏋️‍♂️ Registro de Evolução</h2>
+        <label>Aluno Selecionado:</label>
+        <select id="select-alunos-treino"><option>Aguardando Cadastro...</option></select>
+        
+        <label style="margin-top:10px;">Grupo Muscular:</label>
+        <select id="grupo" onchange="updateExercises()">
+            <option value="peito">Peitoral</option>
+            <option value="costas">Dorsais</option>
+            <option value="pernas">Inferiores</option>
+            <option value="ombros">Ombros</option>
+            <option value="bracos">Bíceps/Tríceps</option>
+        </select>
+
+        <label style="margin-top:10px;">Exercício:</label>
+        <select id="lista-exercicios"></select>
+
+        <div class="grid" style="margin-top:15px;">
+            <div><label>Carga (kg)</label><input type="number" placeholder="0.0"></div>
+            <div><label>Séries x Reps</label><input type="text" placeholder="4x12"></div>
+        </div>
+        <button class="btn-gold" onclick="alert('Evolução registrada na nuvem!')">Salvar Treino</button>
+    </div>
+</div>
+
+<div id="admin-panel">
+    <span class="close-admin" onclick="abrirAdmin()">×</span>
+    <h2 style="margin-top:0;">Banco de Dados</h2>
+    <div class="card" style="background: #111;">
+        <h3>Novo Cadastro de Cliente</h3>
+        <label>Nome</label><input type="text" id="cad-nome">
+        <label>CPF</label><input type="text" id="cad-cpf">
+        <label>Endereço</label><input type="text" id="cad-end">
+        <label>WhatsApp</label><input type="tel" id="cad-zap">
+        <label>E-mail</label><input type="email" id="cad-email">
+        <button class="btn-gold" onclick="salvarAluno()">Cadastrar Aluno</button>
+    </div>
+    <button onclick="exportarCSV()" style="width:100%; background:none; border:1px solid var(--ouro); color:var(--ouro); padding:10px; border-radius:10px; cursor:pointer;">Exportar para Excel</button>
+    <div id="lista-alunos-banco" style="margin-top:20px;"></div>
+</div>
+
+<div class="nav-inferior">
+    <div class="nav-item">🏠<br>Home</div>
+    <div class="nav-item">🏋️‍♂️<br>Treino</div>
+    <div class="nav-item">📊<br>Evolução</div>
+</div>
+
+<script>
+    const exercicios = {
+        peito: ["Supino Reto", "Supino Inclinado", "Crucifixo", "Peck Deck"],
+        costas: ["Puxada Frente", "Remada Curvada", "Remada Baixa", "PullDown"],
+        pernas: ["Agachamento", "Leg Press 45", "Extensora", "Mesa Flexora"],
+        ombros: ["Desenvolvimento", "Elevação Lateral", "Elevação Frontal"],
+        bracos: ["Rosca Direta", "Tríceps Corda", "Rosca Martelo", "Tríceps Testa"]
+    };
+
+    let alunos = JSON.parse(localStorage.getItem('api_v3_alunos')) || [];
+
+    function updateExercises() {
+        const grupo = document.getElementById('grupo').value;
+        const lista = document.getElementById('lista-exercicios');
+        lista.innerHTML = exercicios[grupo].map(ex => `<option>${ex}</option>`).join('');
+    }
+
+    function setGoal(el) {
+        document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    function abrirAdmin() {
+        if(!document.getElementById('admin-panel').classList.contains('active')) {
+            if(prompt("Senha:") === "123Admin") document.getElementById('admin-panel').classList.add('active');
+        } else document.getElementById('admin-panel').classList.remove('active');
+        renderAlunos();
+    }
+
+    function salvarAluno() {
+        const novo = { id: Date.now(), nome: document.getElementById('cad-nome').value, cpf: document.getElementById('cad-cpf').value, end: document.getElementById('cad-end').value, zap: document.getElementById('cad-zap').value, email: document.getElementById('cad-email').value };
+        if(!novo.nome) return alert("Nome obrigatório");
+        alunos.push(novo);
+        localStorage.setItem('api_v3_alunos', JSON.stringify(alunos));
+        alert("Cadastrado!");
+        location.reload();
+    }
+
+    function renderAlunos() {
+        document.getElementById('lista-alunos-banco').innerHTML = alunos.map(a => `<div class="item-aluno"><b>${a.nome}</b><br>CPF: ${a.cpf}<br>Zap: ${a.zap}</div>`).join('');
+        if(alunos.length > 0) document.getElementById('select-alunos-treino').innerHTML = alunos.map(a => `<option>${a.nome}</option>`).join('');
+    }
+
+    function exportarCSV() {
+        let csv = "Nome,CPF,Zap,Email\n" + alunos.map(a => `${a.nome},${a.cpf},${a.zap},${a.email}`).join("\n");
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'alunos.csv';
+        a.click();
+    }
+
+    let timeLeft = 60; let timerId = null;
+    function startTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; document.getElementById('timer-box').innerHTML = "GO"; timeLeft = 60; return; }
+        timerId = setInterval(() => {
+            timeLeft--; document.getElementById('timer-box').innerHTML = timeLeft;
+            if (timeLeft <= 0) { clearInterval(timerId); timerId = null; alert("Hora da próxima série!"); timeLeft = 60; }
+        }, 1000);
+    }
+
+    updateExercises(); renderAlunos();
+</script>
+</body>
+</html>
